@@ -119,6 +119,8 @@ rubynote show --query 'intitle:"Receipt"'
 |---|---|
 | `--query QUERY` | Search terms, using [Evernote's search grammar](https://dev.evernote.com/doc/articles/search_grammar.php) |
 | `--raw` | Print the raw ENML note body instead of formatted output |
+| `--search-text` | Print the text Evernote indexes for the note and its attachments (includes OCR of scans) instead of formatted output |
+| `--save-resources DIR` | Save the note's attachments into the existing directory DIR, printing each path written; refuses to overwrite an existing file |
 
 ### notebook-list
 

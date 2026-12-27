@@ -8,6 +8,7 @@
 require 'bundler/setup'
 Bundler.require(:default)
 require 'cgi/escape'
+require 'digest'
 
 LOGFILE = File.join(Dir.home, '.log', 'rubynote.log')
 CREDENTIALS_PATH = File.join(Dir.home, '.credentials', 'rubynote.yaml')
@@ -233,10 +234,30 @@ class Rubynote_CLI < Thor
   desc 'show', ''
   method_option :raw,              type: :boolean, desc: 'show the raw note body'
   method_option :query,            type: :string,  desc: 'search terms, fully described at https://dev.evernote.com/doc/articles/search_grammar.php'
+  method_option :save_resources,   type: :string,  desc: 'save the note attachments into this existing directory, printing each path written'
+  method_option :search_text,      type: :boolean, desc: 'show the text evernote indexes for the note and its attachments (includes OCR)'
   def show
     rubynote = Rubynote.new
     note = search_note(rubynote, 1).notes.first
     return if note.nil?
+
+    if options[:search_text]
+      puts rubynote.note_store.getNoteSearchText(rubynote.auth_token, note.guid, false, false)
+      return
+    end
+
+    if options[:save_resources]
+      full_note = rubynote.note_store.getNote(rubynote.auth_token, note.guid, false, true, false, false)
+      full_note.resources&.each do |resource|
+        body = resource.data.body
+        filename = File.basename(resource.attributes&.fileName || Digest::MD5.hexdigest(body))
+        path = File.join(options[:save_resources], filename)
+        # refuse to overwrite: File::EXCL raises if the file already exists
+        File.open(path, File::WRONLY | File::CREAT | File::EXCL | File::BINARY) { |file| file.write(body) }
+        puts path
+      end
+      return
+    end
 
     content = rubynote.note_store.getNoteContent(rubynote.auth_token, note.guid)
     if options[:raw]
