@@ -13,5 +13,5 @@ gem 'minitest', group: :test
 gem 'thor'
 
 # for robe:
-gem 'debug', github: 'ruby/debug'
+gem 'debug'
 gem 'method_source'
